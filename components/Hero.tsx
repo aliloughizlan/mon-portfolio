@@ -1,6 +1,110 @@
-import { Github, Linkedin, Mail, MapPin, Phone, Sparkles } from 'lucide-react';
+'use client';
+import { Github, Linkedin, Mail, MapPin, Phone, Sparkles, Download } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+
+interface Profile {
+  id: string;
+  full_name: string;
+  job_title: string;
+  description: string;
+  phone: string;
+  email: string;
+  location: string;
+  linkedin_url: string;
+  github_url: string;
+  image_url: string;
+  status: string;
+  cv_url: string;
+}
 
 export default function Hero() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchProfile() {
+      try {
+        setLoading(true);
+        console.log('🔍 Début du chargement du profil depuis Supabase...');
+        
+        const { data, error } = await supabase
+          .from('profile')
+          .select('*')
+          .single();
+
+        console.log(' Réponse Supabase:', { 
+          data: data ? 'Données présentes' : 'Aucune donnée',
+          error: error ? error.message : 'Aucune erreur'
+        });
+
+        if (error) {
+          console.error(' Erreur Supabase:', error);
+          throw new Error(`Erreur Supabase: ${error.message}`);
+        }
+
+        if (!data) {
+          throw new Error('Aucune donnée trouvée dans la table profile. Vérifiez que la table existe et contient des données.');
+        }
+
+        setProfile(data);
+        console.log(' Profil chargé avec succès:', data.full_name);
+      } catch (err) {
+        console.error('Erreur lors du chargement du profil:', err);
+        setError(err instanceof Error ? err.message : 'Erreur inconnue lors du chargement');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProfile();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="container relative z-10 mx-auto px-4 py-20">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-emerald-500/10 to-cyan-500/10 border border-emerald-500/20 backdrop-blur-sm mb-6">
+              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm font-medium text-emerald-400">Chargement du profil...</span>
+            </div>
+            <p className="text-slate-400 text-sm mt-2">
+              Connexion à la base de données...
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="container relative z-10 mx-auto px-4 py-20">
+          <div className="text-center max-w-2xl mx-auto">
+            <div className="text-red-400 mb-4 text-lg font-semibold">
+              Erreur de chargement
+            </div>
+            <div className="text-slate-300 mb-6">
+              {error || 'Profil non trouvé'}
+            </div>
+            <div className="text-slate-400 text-sm bg-slate-800/50 p-4 rounded-lg">
+              <p className="mb-2">💡 Pour résoudre ce problème :</p>
+              <ul className="list-disc list-inside text-left space-y-1">
+                <li>Vérifiez que la table "profile" existe dans Supabase</li>
+                <li>Assurez-vous que la table contient des données</li>
+                <li>Vérifiez les politiques RLS (Row Level Security)</li>
+                <li>Ouvrez la console du navigateur pour plus de détails</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900">
       <div className="absolute inset-0 overflow-hidden">
@@ -23,52 +127,49 @@ export default function Hero() {
             <div>
               <div className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-emerald-500/10 to-cyan-500/10 border border-emerald-500/20 backdrop-blur-sm animate-fade-in">
                 <Sparkles className="w-4 h-4 text-emerald-400" />
-                <span className="text-sm font-medium text-emerald-400">Disponible pour de nouveaux projets</span>
+                <span className="text-sm font-medium text-emerald-400">{profile.status}</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 animate-fade-in-up">
                 <span className="bg-linear-to-r from-white via-emerald-200 to-cyan-200 bg-clip-text text-transparent animate-gradient">
-                  GHIZLAN ALILOU
+                  {profile.full_name}
                 </span>
               </h1>
 
               <p className="text-xl sm:text-2xl md:text-3xl font-semibold mb-8 animate-fade-in-up animation-delay-200">
                 <span className="bg-linear-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
-                  Développeuse Full Stack
+                  {profile.job_title}
                 </span>
               </p>
 
               <p className="text-base sm:text-lg md:text-xl text-slate-300 mb-12 leading-relaxed animate-fade-in-up animation-delay-400">
-                Passionnée par la création d'applications web modernes et innovantes.
-                Expertise en <span className="text-emerald-400 font-semibold">ReactJS</span>, <span className="text-cyan-400 font-semibold">NextJS</span>,
-                et <span className="text-blue-400 font-semibold">Intelligence Artificielle</span>.
-                Je transforme des idées en expériences numériques exceptionnelles.
+                {profile.description}
               </p>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-6 mb-12 animate-fade-in-up animation-delay-600">
                 <a
-                  href="tel:+212700957153"
+                  href={`tel:${profile.phone}`}
                   className="group flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-emerald-400 hover:border-emerald-400/50 hover:bg-white/10 transition-all duration-300 backdrop-blur-sm"
                 >
                   <Phone size={20} className="group-hover:scale-110 transition-transform" />
-                  <span className="text-sm sm:text-base">+212-700957153</span>
+                  <span className="text-sm sm:text-base">{profile.phone}</span>
                 </a>
                 <a
-                  href="mailto:aliloughizlan626@gmail.com"
+                  href={`mailto:${profile.email}`}
                   className="group flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/50 hover:bg-white/10 transition-all duration-300 backdrop-blur-sm"
                 >
                   <Mail size={20} className="group-hover:scale-110 transition-transform" />
-                  <span className="text-sm sm:text-base break-all">aliloughizlan626@gmail.com</span>
+                  <span className="text-sm sm:text-base break-all">{profile.email}</span>
                 </a>
                 <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 backdrop-blur-sm">
                   <MapPin size={20} />
-                  <span className="text-sm sm:text-base">Al Hoceima, Maroc</span>
+                  <span className="text-sm sm:text-base">{profile.location}</span>
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row flex-wrap gap-4 animate-fade-in-up animation-delay-800">
                 <a
-                  href="https://www.linkedin.com/in/ghizlan-alilou-9a6996269"
+                  href={profile.linkedin_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group relative overflow-hidden bg-linear-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white border-0 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all duration-300 hover:scale-105 px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2"
@@ -78,7 +179,7 @@ export default function Hero() {
                   <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
                 </a>
                 <a
-                  href="https://github.com/aliloughizlan"
+                  href={profile.github_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group relative overflow-hidden bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2"
@@ -91,26 +192,43 @@ export default function Hero() {
             </div>
 
             <div className="relative mt-8 md:mt-0 animate-fade-in-up animation-delay-400">
-              <div className="relative w-full max-w-sm mx-auto aspect-3/4 rounded-3xl overflow-hidden">
-                <div className="absolute inset-0 bg-linear-to-r from-emerald-500/20 to-cyan-500/20 rounded-3xl blur-3xl"></div>
-
-                <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 backdrop-blur-sm bg-linear-to-br from-white/5 to-white/5">
+            
+              <div className="relative w-64 h-64 mx-auto mb-6">
+                <div className="absolute inset-0 bg-linear-to-r from-emerald-500/20 to-cyan-500/20 rounded-full blur-3xl"></div>
+                
+                <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/10 backdrop-blur-sm bg-linear-to-br from-white/5 to-white/5">
                   <img
-                    src="/photo/me.png"
-                    alt="Ghizlan Alilou"
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    src={profile.image_url}
+                    alt={profile.full_name}
+                    className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                   />
-
+                  
                   <div className="absolute inset-0 bg-linear-to-br from-emerald-500/10 via-transparent to-cyan-500/10"></div>
-
-                  <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-slate-900 via-slate-900/50 to-transparent"></div>
                 </div>
 
-                <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl"></div>
-                <div className="absolute -top-4 -right-4 w-32 h-32 bg-cyan-500/20 rounded-full blur-2xl"></div>
+                <div className="absolute -bottom-2 -left-2 w-20 h-20 bg-emerald-500/20 rounded-full blur-2xl"></div>
+                <div className="absolute -top-2 -right-2 w-20 h-20 bg-cyan-500/20 rounded-full blur-2xl"></div>
+                
+                <div className="absolute inset-0 rounded-full bg-linear-to-r from-emerald-400/20 to-cyan-400/20 pointer-events-none animate-pulse" 
+                     style={{ WebkitMaskImage: 'linear-gradient(white, transparent)' }}></div>
               </div>
 
-              <div className="absolute inset-0 rounded-3xl bg-linear-to-r from-emerald-400/20 to-cyan-400/20 pointer-events-none animate-pulse" style={{ WebkitMaskImage: 'linear-gradient(white, transparent)' }}></div>
+              <div className="text-center">
+                <a
+                  href={profile.cv_url || "/photo/Ghizlan-Alilou.pdf"}
+                  download
+                  className="group relative overflow-hidden bg-linear-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white border-0 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all duration-300 hover:scale-105 px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-3 mx-auto w-full max-w-xs text-sm"
+                >
+                  <Download size={18} className="group-hover:scale-110 transition-transform" />
+                  <span>Télécharger mon CV</span>
+                  <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                </a>
+              
+              </div>
+
+             
+              <div className="absolute -z-10 top-10 -right-10 w-40 h-40 bg-blue-500/10 rounded-full blur-2xl"></div>
+              <div className="absolute -z-10 bottom-10 -left-10 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl"></div>
             </div>
           </div>
         </div>

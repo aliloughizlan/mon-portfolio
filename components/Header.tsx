@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { Menu, X, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 const navItems = [
   { label: 'Accueil', href: '#' },
   { label: 'Formation', href: '#formation' },
   { label: 'Expériences', href: '#experience' },
+  { label: 'Projets', href: '#projets' },
   { label: 'Compétences', href: '#skills' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -50,7 +50,6 @@ export default function Navigation() {
         <div className="absolute top-0 right-10 w-32 h-32 bg-cyan-500/10 rounded-full blur-3xl"></div>
       </div>
 
-      {/* Grid pattern background */}
       <div
         className="absolute inset-0 opacity-10 -z-10"
         style={{
@@ -65,7 +64,7 @@ export default function Navigation() {
             onClick={() => scrollToSection('#')}
             className="group text-2xl font-bold bg-linear-to-r from-white via-emerald-200 to-cyan-200 bg-clip-text text-transparent animate-gradient hover:opacity-80 transition-all duration-300"
           >
-            Alilou Ghizlan
+            GA
             <div className="h-0.5 bg-linear-to-r from-emerald-400 to-cyan-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
           </button>
 
@@ -81,24 +80,18 @@ export default function Navigation() {
                 <div className="absolute inset-0 bg-white/5 rounded-lg scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300"></div>
               </button>
             ))}
-            
-            
           </div>
 
-     
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden group relative overflow-hidden bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 backdrop-blur-sm transition-all duration-300"
+          <button
+            className="md:hidden group relative overflow-hidden bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 backdrop-blur-sm transition-all duration-300 p-2 rounded-md"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X size={20} /> : <Menu size={20} />}
             <div className="absolute inset-0 bg-linear-to-r from-emerald-500/20 to-cyan-500/20 translate-x-full group-hover:translate-x-0 transition-transform duration-300"></div>
-          </Button>
+          </button>
         </div>
       </div>
 
-      {/* Mobile Navigation */}
       {isOpen && (
         <div className="md:hidden bg-slate-900/95 backdrop-blur-sm border-t border-emerald-500/20">
           <div className="container mx-auto px-4 py-4 space-y-2">
@@ -112,8 +105,7 @@ export default function Navigation() {
                 <div className="absolute inset-0 bg-linear-to-r from-emerald-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 rounded-lg transition-opacity duration-300"></div>
               </button>
             ))}
-            
-         
+
             <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-linear-to-r from-emerald-500/10 to-cyan-500/10 border border-emerald-500/20 backdrop-blur-sm">
               <Sparkles className="w-4 h-4 text-emerald-400" />
               <span className="text-sm font-medium text-emerald-400">Disponible pour de nouveaux projets</span>

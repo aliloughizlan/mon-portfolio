@@ -1,29 +1,87 @@
 'use client';
 
 import { GraduationCap, Award, Calendar } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
-const educationData = [
-  {
-    degree: "Licence d'Excellence - Mathématiques Appliquées à l'Intelligence des Machines (MAIM)",
-    institution: "Université Mohammed Premier, Faculté Polydisciplinaire Nador(FPN)",
-    period: "2024 - Aujourd'hui",
-    icon: GraduationCap,
-  },
-  {
-    degree: "Brevet de Technicien Supérieur - Développement des Systèmes d'Information (DSI)",
-    institution: "Lycée Abi Yaakoub Al Badissi, Al Hoceima",
-    period: "2022 - 2024",
-    icon: Award,
-  },
-  {
-    degree: "Baccalauréat - Sciences Physiques",
-    institution: "Lycée Qualifiant Targuist, Al Hoceima",
-    period: "2021 - 2022",
-    icon: Award,
-  },
-];
+interface Education {
+  id: string;
+  degree: string;
+  institution: string;
+  period: string;
+  icon_name: string;
+}
 
 export default function Formation() {
+  const [educationData, setEducationData] = useState<Education[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchEducation() {
+      try {
+        setLoading(true);
+        const { data, error } = await supabase
+          .from('education')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          throw error;
+        }
+
+        setEducationData(data || []);
+      } catch (err) {
+        console.error('Error fetching education data:', err);
+        setError('Erreur lors du chargement des formations');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchEducation();
+  }, []);
+
+  // Fonction pour mapper les noms d'icônes aux composants
+  const getIconComponent = (iconName: string) => {
+    switch (iconName) {
+      case 'GraduationCap':
+        return GraduationCap;
+      case 'Award':
+        return Award;
+      case 'Calendar':
+        return Calendar;
+      default:
+        return GraduationCap;
+    }
+  };
+
+  if (loading) {
+    return (
+      <section id="formation" className="relative py-32 overflow-hidden bg-linear-to-b from-slate-900 via-slate-800 to-slate-900">
+        <div className="container relative z-10 mx-auto px-4">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-emerald-500/10 to-cyan-500/10 border border-emerald-500/20 backdrop-blur-sm mb-6">
+              <span className="text-sm font-medium text-emerald-400">Chargement des formations...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="formation" className="relative py-32 overflow-hidden bg-linear-to-b from-slate-900 via-slate-800 to-slate-900">
+        <div className="container relative z-10 mx-auto px-4">
+          <div className="text-center">
+            <div className="text-red-400">{error}</div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="formation" className="relative py-32 overflow-hidden bg-linear-to-b from-slate-900 via-slate-800 to-slate-900">
       <div className="absolute inset-0 overflow-hidden">
@@ -54,10 +112,10 @@ export default function Formation() {
 
           <div className="space-y-6">
             {educationData.map((edu, index) => {
-              const Icon = edu.icon;
+              const IconComponent = getIconComponent(edu.icon_name);
               return (
                 <div
-                  key={index}
+                  key={edu.id}
                   className="group animate-fade-in-up"
                   style={{ animationDelay: `${index * 200}ms` }}
                 >
@@ -67,7 +125,7 @@ export default function Formation() {
                     <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start">
                       <div className="shrink-0 mt-1">
                         <div className="relative w-14 h-14 rounded-full bg-linear-to-b from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/50 group-hover:shadow-emerald-500/75 transition-all duration-300 group-hover:scale-110">
-                          <Icon className="text-white" size={24} />
+                          <IconComponent className="text-white" size={24} />
                           <div className="absolute inset-0 rounded-full bg-linear-to-b from-emerald-400/20 to-cyan-400/20 animate-pulse"></div>
                         </div>
                       </div>

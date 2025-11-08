@@ -1,35 +1,76 @@
-import { Briefcase, MapPin, Calendar, Sparkles } from 'lucide-react';
+'use client';
 
-const experiences = [
-  {
-    title: "Développeuse Full Stack (Stage)",
-    company: "Alvenia",
-    location: "Tanger, Maroc",
-    period: "Juillet 2025 - Septembre 2025",
-    tasks: [
-      "Contribution à la création et au lancement d'une plateforme e-commerce moderne et intuitive.",
-      "Développement front-end avec ReactJS / NextJS et intégration de TailwindCSS pour une interface moderne et responsive.",
-      "Développement back-end avec PHP/MySQL pour la gestion des utilisateurs, des produits et des commandes.",
-      "Optimisation des performances et du référencement SEO pour améliorer la visibilité du site.",
-    ],
-    tags: ["ReactJS", "NextJS", "TailwindCSS", "PHP", "MySQL", "SEO"],
-  },
-  {
-    title: "Développeuse Web (Stage)",
-    company: "Aéroport Al Hoceima - Cherif-Al-Idrissi",
-    location: "Al Hociema, Maroc",
-    period: "Mai 2024 - Juin 2024",
-    tasks: [
-      "Développement d'un site web pour la gestion des demandes de stage, permettant de digitaliser et d'automatiser le processus de candidature des étudiants.",
-      "Conception et mise en œuvre des fonctionnalités principales : dépôt de candidatures, suivi des demandes.",
-      "Développement front-end du site avec des technologies web modernes telles que HTML, CSS, JavaScript.",
-      "Utilisation de PHP et SQL pour la gestion des données côté serveur.",
-    ],
-    tags: ["HTML", "CSS", "JavaScript", "PHP", "SQL"],
-  },
-];
+import { Briefcase, MapPin, Calendar, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+
+interface Experience {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  period: string;
+  tasks: string[];
+  tags: string[];
+}
 
 export default function Experience() {
+  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchExperiences() {
+      try {
+        setLoading(true);
+        const { data, error } = await supabase
+          .from('experiences')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          throw error;
+        }
+
+        setExperiences(data || []);
+      } catch (err) {
+        console.error('Error fetching experiences:', err);
+        setError('Erreur lors du chargement des expériences');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchExperiences();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 py-20">
+        <div className="container relative z-10 mx-auto px-4">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-br from-cyan-500/10 to-emerald-500/10 border border-cyan-500/20 backdrop-blur-sm mb-6">
+              <Sparkles className="w-4 h-4 text-cyan-400" />
+              <span className="text-sm font-medium text-cyan-400">Chargement des expériences...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 py-20">
+        <div className="container relative z-10 mx-auto px-4">
+          <div className="text-center">
+            <div className="text-red-400">{error}</div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 py-20">
       <div className="absolute inset-0 overflow-hidden">
@@ -64,7 +105,7 @@ export default function Experience() {
           <div className="space-y-8">
             {experiences.map((exp, index) => (
               <div
-                key={index}
+                key={exp.id}
                 className="group relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/20 animate-fade-in-up"
                 style={{ animationDelay: `${index * 200}ms` }}
               >
