@@ -86,7 +86,7 @@ export default function Experience() {
           backgroundSize: '40px 40px'
         }}
       ></div>
-
+      
       <div className="container relative z-10 mx-auto px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16 animate-fade-in-up">

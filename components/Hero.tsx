@@ -213,7 +213,7 @@ export default function Hero() {
 
               <div className="text-center">
                 <a
-                  href={profile.cv_url || "/photo/Ghizlan-Alilou.pdf"}
+                  href={profile.cv_url || "/photo/GHIZLAN ALILOU (cv).pdf"}
                   download
                   className="group relative overflow-hidden bg-linear-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white border-0 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all duration-300 hover:scale-105 px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-3 mx-auto w-full max-w-xs text-sm"
                 >
